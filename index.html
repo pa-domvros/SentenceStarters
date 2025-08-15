@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentence Starters</title>
+    <style>
+        :root {
+            --color-intro: #e57373; --bg-intro: #ffebee;
+            --color-comp: #ffd54f; --bg-comp: #fffde7;
+            --color-cause: #81c784; --bg-cause: #e8f5e9;
+            --color-emph: #64b5f6; --bg-emph: #e3f2fd;
+            --color-common: #9575cd; --bg-common: #ede7f6;
+            --color-example: #4db6ac; --bg-example: #e0f2f1;
+            --color-time: #f06292; --bg-time: #fce4ec;
+            --color-conc: #a1887f; --bg-conc: #efebe9;
+            --main-bg: #f5f5f5;
+            --text-dark: #333;
+            --text-light: #555;
+            --border-color: #ddd;
+            --accent-color: #007bff;
+            --correct-color: #28a745;
+            --incorrect-color: #dc3545;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--text-dark);
+            background-color: var(--main-bg);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        header, footer {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        h1 {
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+        .credit {
+            color: var(--text-light);
+            font-style: italic;
+            margin-top: 0;
+        }
+        
+        /* Level Toggle */
+        .level-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 30px;
+        }
+        .level-btn {
+            padding: 12px 25px;
+            border: 2px solid var(--border-color);
+            background-color: #fff;
+            color: var(--text-light);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .level-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+        .level-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        /* Reference Grid with Collapsibles */
+        .reference-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .category-card {
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .category-header {
+            color: white;
+            padding: 12px 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            list-style: none; /* Hides the default disclosure triangle */
+        }
+        .category-header::-webkit-details-marker { display: none; } /* For Chrome/Safari */
+        .category-card ul {
+            list-style-type: none;
+            padding: 15px;
+            margin: 0;
+        }
+        .category-card li { margin-bottom: 12px; }
+        .category-card strong { color: var(--text-dark); }
+        .category-card em {
+            color: var(--text-light);
+            display: block;
+            margin-left: 10px;
+            border-left: 2px solid #eee;
+            padding-left: 10px;
+            font-size: 0.9em;
+        }
+
+        /* Category Colors */
+        .cat-intro { background-color: var(--bg-intro); } .cat-intro .category-header { background-color: var(--color-intro); }
+        .cat-comp { background-color: var(--bg-comp); } .cat-comp .category-header { background-color: var(--color-comp); }
+        .cat-cause { background-color: var(--bg-cause); } .cat-cause .category-header { background-color: var(--color-cause); }
+        .cat-emph { background-color: var(--bg-emph); } .cat-emph .category-header { background-color: var(--color-emph); }
+        .cat-common { background-color: var(--bg-common); } .cat-common .category-header { background-color: var(--color-common); }
+        .cat-example { background-color: var(--bg-example); } .cat-example .category-header { background-color: var(--color-example); }
+        .cat-time { background-color: var(--bg-time); } .cat-time .category-header { background-color: var(--color-time); }
+        .cat-conc { background-color: var(--bg-conc); } .cat-conc .category-header { background-color: var(--color-conc); }
+
+        /* Exercises */
+        .level-content { display: none; }
+        .level-content.active { display: block; }
+        .exercise {
+            background: #fdfdfd;
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e9e9e9;
+            border-radius: 8px;
+        }
+        .exercise-title {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+        }
+        ol li { margin-bottom: 15px; position: relative; }
+        select, input[type="text"] {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            margin: 0 5px;
+            font-family: inherit;
+        }
+        .check-btn {
+            display: block;
+            margin: 20px auto 10px;
+            padding: 10px 20px;
+            background-color: var(--correct-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .feedback {
+            font-weight: bold;
+            margin-left: 10px;
+            font-size: 1.2em;
+        }
+        .feedback.correct { color: var(--correct-color); }
+        .feedback.incorrect { color: var(--incorrect-color); }
+        .exercise-feedback {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .feedback-correct-summary { background-color: #e9f7ef; color: #155724; }
+        .feedback-incorrect-summary { background-color: #f8d7da; color: #721c24; }
+
+        /* Answer Key Styling */
+        .answer-key summary {
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--accent-color);
+            background-color: #f0f8ff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: inline-block;
+        }
+        .answer-key-content {
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 5px;
+        }
+        .answer-key-content p { margin: 0 0 10px 0; }
+
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-light);
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Sentence Starters</h1>
+            <p class="credit">Panagiotis Domvros, English and Drama Teacher</p>
+        </header>
+
+        <div class="level-toggle">
+            <button class="level-btn active" onclick="showLevel('intermediate')">Intermediate Level</button>
+            <button class="level-btn" onclick="showLevel('upper-intermediate')">Upper-Intermediate Level</button>
+            <button class="level-btn" onclick="showLevel('advanced')">Advanced Level</button>
+        </div>
+
+        <div class="reference-grid">
+            <details class="category-card cat-intro"><summary class="category-header">Introduction</summary>
+                <ul><li><strong>In this essay...</strong> <em>...we will analyse the effects of social media on teenagers.</em></li><li><strong>The central theme...</strong> <em>...of the novel is the struggle for justice.</em></li><li><strong>The essay discusses...</strong> <em>...the advantages and disadvantages of online learning.</em></li></ul>
+            </details>
+            <details class="category-card cat-comp"><summary class="category-header">Comparison & Contrast</summary>
+                <ul><li><strong>Although...</strong> <em>...she was tired, she continued to work.</em></li><li><strong>However...</strong> <em>...the book is popular; however, I didn't enjoy it.</em></li><li><strong>Likewise...</strong> <em>...running is good for your heart; likewise, swimming is an excellent exercise.</em></li><li><strong>On the contrary...</strong> <em>...it wasn't a failure. On the contrary, it was a great success.</em></li><li><strong>Whereas...</strong> <em>...my brother loves football, whereas I prefer basketball.</em></li></ul>
+            </details>
+            <details class="category-card cat-cause"><summary class="category-header">Cause & Result</summary>
+                <ul><li><strong>As a result...</strong> <em>...of the storm, all flights were cancelled.</em></li><li><strong>Because...</strong> <em>...it was raining, we stayed indoors.</em></li><li><strong>For this reason...</strong> <em>...he is often praised by his teachers.</em></li><li><strong>Otherwise...</strong> <em>...you must study hard; otherwise, you might fail.</em></li><li><strong>Therefore...</strong> <em>...the experiment was deemed a success.</em></li></ul>
+            </details>
+            <details class="category-card cat-emph"><summary class="category-header">To Emphasise</summary>
+                <ul><li><strong>Above all...</strong> <em>...we must remember to be kind to one another.</em></li><li><strong>Certainly...</strong> <em>...this is a matter we need to discuss.</em></li><li><strong>Especially...</strong> <em>...in winter, it's important to keep warm.</em></li><li><strong>Obviously...</strong> <em>...he was not telling the truth.</em></li><li><strong>Of course...</strong> <em>...you are welcome to join us.</em></li></ul>
+            </details>
+            <details class="category-card cat-common"><summary class="category-header">Common & Uncommon Ideas</summary>
+                <ul><li><strong>Commonly...</strong> <em>...people believe that breakfast is the most important meal.</em></li><li><strong>Numerous...</strong> <em>...studies have reached the same conclusion.</em></li><li><strong>Rarely...</strong> <em>...does a new discovery change everything overnight.</em></li><li><strong>The majority...</strong> <em>...of participants agreed with the proposal.</em></li></ul>
+            </details>
+            <details class="category-card cat-example"><summary class="category-header">To Show Examples</summary>
+                <ul><li><strong>For example...</strong> <em>...many countries, for example, Sweden, have high recycling rates.</em></li><li><strong>For instance...</strong> <em>...you could try a new hobby, for instance, painting.</em></li><li><strong>Such as...</strong> <em>...citrus fruits, such as oranges and lemons, are rich in Vitamin C.</em></li></ul>
+            </details>
+            <details class="category-card cat-time"><summary class="category-header">To Show Time & Order</summary>
+                <ul><li><strong>Finally...</strong> <em>...the hero defeated the villain and saved the day.</em></li><li><strong>First of all...</strong> <em>...I would like to thank everyone for coming.</em></li><li><strong>To begin with...</strong> <em>...let's define the key terms.</em></li></ul>
+            </details>
+            <details class="category-card cat-conc"><summary class="category-header">Conclusion</summary>
+                <ul><li><strong>Hence...</strong> <em>...the theory was proven correct.</em></li><li><strong>In conclusion...</strong> <em>...it is clear that action must be taken immediately.</em></li><li><strong>To sum up...</strong> <em>...the evidence strongly suggests a positive correlation.</em></li></ul>
+            </details>
+        </div>
+
+        <hr>
+
+        <div id="intermediate" class="level-content active">
+            <h2>Intermediate Level Exercises</h2>
+            <div id="int-ex1" class="exercise">
+                <p class="exercise-title">Exercise 1: Match the Starter to its Job</p>
+                <ol>
+                    <li>"Finally..." is used for: <select><option>Choose...</option><option value="correct">To Show Time and Order</option><option>Conclusion</option><option>Introduction</option></select><span class="feedback"></span></li>
+                    <li>"For instance..." is used for: <select><option>Choose...</option><option>To Emphasise</option><option value="correct">To Show Examples</option><option>Comparison</option></select><span class="feedback"></span></li>
+                    <li>"However..." is used for: <select><option>Choose...</option><option>Cause and Result</option><option value="correct">Comparison and Contrast</option><option>Conclusion</option></select><span class="feedback"></span></li>
+                    <li>"Because..." is used for: <select><option>Choose...</option><option value="correct">Cause and Result</option><option>To Show Examples</option><option>Introduction</option></select><span class="feedback"></span></li>
+                    <li>"In conclusion..." is used for: <select><option>Choose...</option><option>To Show Time and Order</option><option>Introduction</option><option value="correct">Conclusion</option></select><span class="feedback"></span></li>
+                    <li>"Likewise..." is used for: <select><option>Choose...</option><option value="correct">Comparison and Contrast</option><option>To Emphasise</option><option>Cause and Result</option></select><span class="feedback"></span></li>
+                    <li>"As a result..." is used for: <select><option>Choose...</option><option>To Show Examples</option><option value="correct">Cause and Result</option><option>To Show Time and Order</option></select><span class="feedback"></span></li>
+                    <li>"First of all..." is used for: <select><option>Choose...</option><option>Conclusion</option><option>Introduction</option><option value="correct">To Show Time and Order</option></select><span class="feedback"></span></li>
+                    <li>"Such as..." is used for: <select><option>Choose...</option><option>Cause and Result</option><option value="correct">To Show Examples</option><option>To Emphasise</option></select><span class="feedback"></span></li>
+                    <li>"Of course..." is used for: <select><option>Choose...</option><option>Comparison and Contrast</option><option value="correct">To Emphasise</option><option>Conclusion</option></select><span class="feedback"></span></li>
+                    <li>"Therefore..." is used for: <select><option>Choose...</option><option>To Show Examples</option><option value="correct">Cause and Result</option><option>Introduction</option></select><span class="feedback"></span></li>
+                    <li>"Although..." is used for: <select><option>Choose...</option><option value="correct">Comparison and Contrast</option><option>Conclusion</option><option>To Emphasise</option></select><span class="feedback"></span></li>
+                    <li>"To begin with..." is used for: <select><option>Choose...</option><option>Conclusion</option><option value="correct">To Show Time and Order</option><option>Cause and Result</option></select><span class="feedback"></span></li>
+                    <li>"In this essay..." is used for: <select><option>Choose...</option><option>To Show Examples</option><option value="correct">Introduction</option><option>Conclusion</option></select><span class="feedback"></span></li>
+                    <li>"The majority..." is used for: <select><option>Choose...</option><option>To Emphasise</option><option>Cause and Result</option><option value="correct">Common and Uncommon Ideas</option></select><span class="feedback"></span></li>
+                </ol>
+                <button class="check-btn" onclick="checkMultipleChoice('int-ex1')">Check Answers</button>
+                <div class="exercise-feedback"></div>
+                <details class="answer-key">
+                    <summary onclick="showAnswers(event)">Show Correct Answers</summary>
+                    <div class="answer-key-content">
+                        <p>1. To Show Time and Order</p><p>2. To Show Examples</p><p>3. Comparison and Contrast</p><p>4. Cause and Result</p><p>5. Conclusion</p><p>6. Comparison and Contrast</p><p>7. Cause and Result</p><p>8. To Show Time and Order</p><p>9. To Show Examples</p><p>10. To Emphasise</p><p>11. Cause and Result</p><p>12. Comparison and Contrast</p><p>13. To Show Time and Order</p><p>14. Introduction</p><p>15. Common and Uncommon Ideas</p>
+                    </div>
+                </details>
+            </div>
+            <div id="int-ex2" class="exercise">
+                <p class="exercise-title">Exercise 2: Complete the Sentence (Free Writing)</p>
+                <ol>
+                    <li>To sum up, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>He loves sports. For example, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>The weather was terrible. Therefore, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>She studied hard for the test. As a result, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>I would like to go to the party. However, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>To begin with, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>There are many things to see, such as <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>He arrived late. Because of this, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>You need to wear a helmet. Otherwise, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>She is an excellent singer. Likewise, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>Afterwards, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>The instructions were very clear. Obviously, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>First of all, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>He is allergic to nuts. For this reason, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                    <li>Generally speaking, <input type="text" size="60" placeholder="...complete the sentence logically."></li>
+                </ol>
+                <details class="answer-key">
+                    <summary onclick="showAnswers(event)">Show Suggested Answers</summary>
+                    <div class="answer-key-content">
+                        <p><strong>Note:</strong> These are only examples. Your own logical sentences are also correct.</p>
+                        <p>1. ...the evidence clearly supports the main argument.</p>
+                        <p>2. ...he plays basketball every weekend.</p>
+                        <p>3. ...we decided to cancel the picnic.</p>
+                        <p>4. ...she received the highest grade in the class.</p>
+                        <p>5. ...I have to finish my project tonight.</p>
+                        <p>6. ...I'd like to outline the agenda for today's meeting.</p>
+                        <p>7. ...historical landmarks, beautiful beaches, and vibrant markets.</p>
+                        <p>8. ...he missed the beginning of the presentation.</p>
+                        <p>9. ...you risk serious injury.</p>
+                        <p>10. ...her sister is a talented musician.</p>
+                        <p>11. ...they decided to go for a walk in the park.</p>
+                        <p>12. ...there was no misunderstanding.</p>
+                        <p>13. ...we should address the most pressing issues.</p>
+                        <p>14. ...he avoids all food products containing them.</p>
+                        <p>15. ...the project was a success.</p>
+                    </div>
+                </details>
+            </div>
+            <div id="int-ex3" class="exercise">
+                <p class="exercise-title">Exercise 3: Fill in the Blanks with the Best Starter</p>
+                <ol>
+                    <li>______, the film was a critical success, despite its low budget. <select><option>Choose...</option><option value="correct">Overall</option><option>Specifically</option><option>Rarely</option></select><span class="feedback"></span></li>
+                    <li>He is fluent in three languages; ______, he has lived in various countries. <select><option>Choose...</option><option>As a result</option><option value="correct">Furthermore</option><option>However</option></select><span class="feedback"></span></li>
+                    <li>The experiment yielded unexpected results. ______, further research is required. <select><option>Choose...</option><option value="correct">Therefore</option><option>Conversely</option><option>Similarly</option></select><span class="feedback"></span></li>
+                    <li>______ its complexity, the task was completed on time. <select><option>Choose...</option><option>Because</option><option>In addition</option><option value="correct">Despite</option></select><span class="feedback"></span></li>
+                    <li>Many historical sites are found in Rome, ______ the Colosseum and the Roman Forum. <select><option>Choose...</option><option>As a result</option><option value="correct">such as</option><option>Although</option></select><span class="feedback"></span></li>
+                    <li>The new policy aims to reduce waste. ______, it encourages recycling programs. <select><option>Choose...</option><option value="correct">Specifically</option><option>Otherwise</option><option>Finally</option></select><span class="feedback"></span></li>
+                    <li>She prefers quiet evenings at home; ______, her husband enjoys going out. <select><option>Choose...</option><option>For example</option><option value="correct">whereas</option><option>Consequently</option></select><span class="feedback"></span></li>
+                    <li>The presentation covered all key aspects. ______, the audience asked many questions. <select><option>Choose...</option><option>Therefore</option><option value="correct">Nevertheless</option><option>In conclusion</option></select><span class="feedback"></span></li>
+                    <li>You should arrive early; ______, you might not get a good seat. <select><option>Choose...</option><option>For this reason</option><option value="correct">otherwise</option><option>Commonly</option></select><span class="feedback"></span></li>
+                    <li>The new software is user-friendly. ______, it offers a wide range of features. <select><option>Choose...</option><option value="correct">Moreover</option><option>On the contrary</option><option>Rarely</option></select><span class="feedback"></span></li>
+                    <li>______, climate change is a global challenge. <select><option>Choose...</option><option>For instance</option><option value="correct">Undoubtedly</option><option>In comparison</option></select><span class="feedback"></span></li>
+                    <li>He dedicated years to his research. ______, he made a significant discovery. <select><option>Choose...</option><option>In contrast</option><option value="correct">Subsequently</option><option>Nevertheless</option></select><span class="feedback"></span></li>
+                    <li>______ her hard work, she was promoted to a senior position. <select><option>Choose...</option><option value="correct">As a result of</option><option>Despite</option><option>Commonly</option></select><span class="feedback"></span></li>
+                    <li>The report indicates several problems. ______, it provides solutions. <select><option>Choose...</option><option>Rarely</option><option value="correct">Additionally</option><option>Therefore</option></select><span class="feedback"></span></li>
+                    <li>______, the product has received positive reviews from customers. <select><option>Choose...</option><option>For this reason</option><option>Conversely</option><option value="correct">Overall</option></select><span class="feedback"></span></li>
+                </ol>
+                <button class="check-btn" onclick="checkMultipleChoice('int-ex3')">Check Answers</button>
+                <div class="exercise-feedback"></div>
+                 <details class="answer-key">
+                    <summary onclick="showAnswers(event)">Show Correct Answers</summary>
+                    <div class="answer-key-content">
+                        <p>1. Overall</p><p>2. Furthermore</p><p>3. Therefore</p><p>4. Despite</p><p>5. such as</p><p>6. Specifically</p><p>7. whereas</p><p>8. Nevertheless</p><p>9. otherwise</p><p>10. Moreover</p><p>11. Undoubtedly</p><p>12. Subsequently</p><p>13. As a result of</p><p>14. Additionally</p><p>15. Overall</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <div id="upper-intermediate" class="level-content">
+             <h2>Upper-Intermediate Level Exercises</h2>
+            <div id="upper-ex1" class="exercise">
+                <p class="exercise-title">Exercise 1: Choose the Best Starter</p>
+                <ol>
+                    <li><select><option>Choose...</option><option value="correct">Although</option><option>Because</option><option>As a result</option></select> the team had the best players, they lost the championship.<span class="feedback"></span></li>
+                    <li>The company invested heavily in new technology. <select><option>Choose...</option><option>Likewise</option><option>For instance</option><option value="correct">Consequently</option></select>, its productivity increased by 20%.<span class="feedback"></span></li>
+                    <li>He is an expert on marine biology. <select><option>Choose...</option><option>On the contrary</option><option value="correct">Furthermore</option><option>Nevertheless</option></select>, he has published several acclaimed papers on the topic.<span class="feedback"></span></li>
+                    <li>The city has excellent public transport. <select><option>Choose...</option><option>For this reason</option><option value="correct">On the other hand</option><option>Likewise</option></select>, the cost of living is extremely high.<span class="feedback"></span></li>
+                    <li>The evidence was compelling. <select><option>Choose...</option><option value="correct">Nevertheless</option><option>Additionally</option><option>Therefore</option></select>, the jury could not reach a unanimous verdict.<span class="feedback"></span></li>
+                    <li><select><option>Choose...</option><option>Specifically</option><option value="correct">With regard to</option><option>To sum up</option></select> your recent proposal, I have a few questions.<span class="feedback"></span></li>
+                    <li>The study was groundbreaking. <select><option>Choose...</option><option>Rather</option><option>Otherwise</option><option value="correct">Subsequently</option></select>, it was cited in hundreds of other research articles.<span class="feedback"></span></li>
+                    <li>The film's plot was predictable. <select><option>Choose...</option><option value="correct">In comparison</option><option>As a rule</option><option>Specifically</option></select>, the book it was based on was full of surprises.<span class="feedback"></span></li>
+                    <li>You must submit the application by Friday; <select><option>Choose...</option><option>Hence</option><option value="correct">otherwise</option><option>subsequently</option></select>, it will not be considered.<span class="feedback"></span></li>
+                    <li>The law aims to protect the environment. <select><option>Choose...</option><option>Likewise</option><option value="correct">Specifically</option><option>Rarely</option></select>, it targets single-use plastics.<span class="feedback"></span></li>
+                    <li>The painting looks simple at first glance. <select><option>Choose...</option><option value="correct">On the contrary</option><option>For this purpose</option><option>Additionally</option></select>, it is full of complex details and symbolism.<span class="feedback"></span></li>
+                    <li>The initial plan failed. <select><option>Choose...</option><option value="correct">With this in mind</option><option>Outside of</option><option>Whereas</option></select>, the team developed a new and more effective strategy.<span class="feedback"></span></li>
+                    <li><select><option>Choose...</option><option value="correct">For the most part</option><option>Rarely</option><option>On occasion</option></select>, our customers are satisfied, but we do receive some complaints.<span class="feedback"></span></li>
+                    <li>Her argument was logical and well-researched. <select><option>Choose...</option><option>Outside of</option><option>Whereas</option><option value="correct">Hence</option></select>, she won the debate easily.<span class="feedback"></span></li>
+                    <li><select><option>Choose...</option><option>In this case</option><option>Of course</option><option value="correct">Seldom</option></select> do we see such a clear display of natural talent.<span class="feedback"></span></li>
+                </ol>
+                <button class="check-btn" onclick="checkMultipleChoice('upper-ex1')">Check Answers</button>
+                <div class="exercise-feedback"></div>
+                 <details class="answer-key">
+                    <summary onclick="showAnswers(event)">Show Correct Answers</summary>
+                    <div class="answer-key-content">
+                        <p>1. Although</p><p>2. Consequently</p><p>3. Furthermore</p><p>4. On the other hand</p><p>5. Nevertheless</p><p>6. With regard to</p><p>7. Subsequently</p><p>8. In comparison</p><p>9. otherwise</p><p>10. Specifically</p><p>11. On the contrary</p><p>12. With this in mind</p><p>13. For the most part</p><p>14. Hence</p><p>15. Seldom</p>
+                    </div>
+                </details>
+            </div>
+            <div id="upper-ex2" class="exercise">
+                <p class="exercise-title">Exercise 2: Complete the Sentence with an Appropriate Starter</p>
+                <ol>
+                    <li>______, the government announced new economic reforms. <input type="text" size="40" placeholder="...e.g., In light of the recent recession"></li>
+                    <li>The data collected was comprehensive; ______, it provided a clear picture of the trend. <input type="text" size="40" placeholder="...e.g., consequently"></li>
+                    <li>He is an accomplished musician; ______, he also writes poetry. <input type="text" size="40" placeholder="...e.g., furthermore"></li>
+                    <li>______ the initial investment, the project proved highly profitable. <input type="text" size="40" placeholder="...e.g., Despite"></li>
+                    <li>Many factors contribute to success, ______, dedication and perseverance. <input type="text" size="40" placeholder="...e.g., such as"></li>
+                    <li>The committee reviewed all proposals. ______, they decided on the most viable option. <input type="text" size="40" placeholder="...e.g., Subsequently"></li>
+                    <li>Some argue for stricter regulations; ______, others advocate for less government intervention. <input type="text" size="40" placeholder="...e.g., conversely"></li>
+                    <li>The research findings were controversial. ______, they sparked a nationwide debate. <input type="text" size="40" placeholder="...e.g., Indeed"></li>
+                    <li>You must adhere to the guidelines; ______, your application will be rejected. <input type="text" size="40" placeholder="...e.g., otherwise"></li>
+                    <li>The company prides itself on innovation. ______, it continuously invests in R&D. <input type="text" size="40" placeholder="...e.g., To this end"></li>
+                    <li>______, the evidence suggests a strong correlation between the two variables. <input type="text" size="40" placeholder="...e.g., In conclusion"></li>
+                    <li>Her novel explores themes of identity. ______, it delves into cultural heritage. <input type="text" size="40" placeholder="...e.g., Specifically"></li>
+                    <li>The new policy has several benefits. ______, it will create more jobs. <input type="text" size="40" placeholder="...e.g., For one thing"></li>
+                    <li>He has limited experience. ______, he possesses strong leadership qualities. <input type="text" size="40" placeholder="...e.g., Nevertheless"></li>
+                    <li>______, environmental protection is a shared responsibility. <input type="text" size="40" placeholder="...e.g., It goes without saying that"></li>
+                </ol>
+                 <details class="answer-key">
+                    <summary onclick="showAnswers(event)">Show Suggested Answers</summary>
+                    <div class="answer-key-content">
+                        <p><strong>Note:</strong> These are suggested answers. Your own grammatically correct and logically fitting sentences are also acceptable.</p>
+                        <p>1. In light of the recent recession,</p>
+                        <p>2. consequently,</p>
+                        <p>3. furthermore,</p>
+                        <p>4. Despite</p>
+                        <p>5. such as</p>
+                        <p>6. Subsequently,</p>
+                        <p>7. conversely,</p>
+                        <p>8. Indeed,</p>
+                        <p>9. otherwise,</p>
+                        <p>10. To this end,</p>
+                        <p>11. In conclusion,</p>
+                        <p>12. Specifically,</p>
+                        <p>13. For one thing,</p>
+                        <p>14. Nevertheless,</p>
+                        <p>15. It goes without saying that</p>
+                    </div>
+                </details>
+            </div>
+            <div id="upper-ex3" class="exercise">
+                <p class="exercise-title">Exercise 3: Choose the Most Suitable Starter</p>
+                <ol>
+                    <li>______ the economic downturn, the company managed to maintain profitability. <select><option>Choose...</option><option>Because of</option><option value="correct">In spite of</option><option>As a result of</option></select><span class="feedback"></span></li>
+                    <li>The project encountered numerous obstacles. ______, the team persevered and completed it. <select><option>Choose...</option><option value="correct">Nonetheless</option><option>Hence</option><option>For example</option></select><span class="feedback"></span></li>
+                    <li>He decided to pursue a master's degree. ______, he applied to several universities. <select><option>Choose...</option><option value="correct">To that end</option><option>On the contrary</option><option>In other words</option></select><span class="feedback"></span></li>
+                    <li>The new regulations are quite complex. ______, they aim to simplify the process. <select><option>Choose...</option><option value="correct">Paradoxically</option><option>Specifically</option><option>Therefore</option></select><span class="feedback"></span></li>
+                    <li>The research confirms previous findings. ______, it introduces new insights. <select><option>Choose...</option><option>However</option><option value="correct">Moreover</option><option>In contrast</option></select><span class="feedback"></span></li>
+                    <li>______, the historical evidence is inconclusive on this matter. <select><option>Choose...</option><option>For instance</option><option value="correct">To a certain extent</option><option>Undoubtedly</option></select><span class="feedback"></span></li>
+                    <li>The committee considered various approaches. ______, they opted for a phased implementation. <select><option>Choose...</option><option>In conclusion</option><option value="correct">Ultimately</option><option>Subsequently</option></select><span class="feedback"></span></li>
+                    <li>The report identifies key challenges. ______, it proposes practical solutions. <select><option>Choose...</option><option>Rarely</option><option value="correct">In addition</option><option>On the other hand</option></select><span class="feedback"></span></li>
+                    <li>The new software has improved efficiency. ______, it has reduced operational costs. <select><option>Choose...</option><option>Consequently</option><option value="correct">Similarly</option><option>Whereas</option></select><span class="feedback"></span></li>
+                    <li>______, public opinion is divided on the issue. <select><option>Choose...</option><option>Specifically</option><option value="correct">Broadly speaking</option><option>To emphasize</option></select><span class="feedback"></span></li>
+                    <li>The experiment failed to produce the expected results. ______, the scientists decided to re-evaluate their hypothesis. <select><option>Choose...</option><option>Moreover</option><option value="correct">As such</option><option>Nonetheless</option></select><span class="feedback"></span></li>
+                    <li>The book is dense with philosophical concepts. ______, it is highly rewarding for those who persevere. <select><option>Choose...</option><option value="correct">Be that as it may</option><option>In particular</option><option>Conversely</option></select><span class="feedback"></span></li>
+                    <li>______, the government's response has been slow. <select><option>Choose...</option><option>To illustrate</option><option value="correct">It is evident that</option><option>In essence</option></select><span class="feedback"></span></li>
+                    <li>The company aims to expand globally. ______, it plans to open offices in Asia. <select><option>Choose...</option><option value="correct">To that end</option><option>Otherwise</option><option>However</option></select><span class="feedback"></span></li>
+                    <li>The novel presents a dystopian future. ______, it serves as a warning for current societal trends. <select><option>Choose...</option><option>In contrast</option><option value="correct">As such</option><option>Nevertheless</option></select><span class="feedback"></span></li>
+                </ol>
+                <button class="check-btn" onclick="checkMultipleChoice('upper-ex3')">Check Answers</button>
+                <div class="exercise-feedback"></div>
+                 <details class="answer-key">
+                    <summary onclick="showAnswers(event)">Show Correct Answers</summary>
+                    <div class="answer-key-content">
+                        <p>1. In spite of</p><p>2. Nonetheless</p><p>3. To that end</p><p>4. Paradoxically</p><p>5. Moreover</p><p>6. To a certain extent</p><p>7. Ultimately</p><p>8. In addition</p><p>9. Similarly</p><p>10. Broadly speaking</p><p>11. As such</p><p>12. Be that as it may</p><p>13. It is evident that</p><p>14. To that end</p><p>15. As such</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <div id="advanced" class="level-content">
+             <h2>Advanced Level Exercises</h2>
+            <div id="adv-ex1" class="exercise">
+                <p class="exercise-title">Exercise 1: Rephrase with a Sophisticated Starter</p>
+                <ol>
+                    <li>The regulations are strict. <b>But</b>, they exist to ensure public safety. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>He is qualified for the job. <b>And</b>, his experience is relevant. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>The coastal areas are at risk. <b>So</b>, the government must implement protective measures. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>His first book was a commercial failure. <b>The opposite of that</b>, his second novel was a bestseller. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>The data indicates a worrying trend. <b>I mean</b>, pollution levels are increasing annually. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li><b>To start</b>, the economic theory is based on several key assumptions. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>The company ignored the warnings. <b>And then</b>, it faced a major financial crisis. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>She dislikes public speaking. <b>But still</b>, she gave an excellent presentation. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li><b>In the end</b>, the evidence demonstrates a clear need for policy reform. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>He has many useful skills, <b>like</b> problem-solving and communication. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li><b>Thinking about</b> the new evidence, we must reconsider our hypothesis. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li><b>Everyone knows</b> that the earth revolves around the sun. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>The research was exhaustive. <b>So</b>, its conclusions are highly reliable. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li><b>My essay will talk about</b> the impact of technology on society. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>Solar power is a clean energy source. <b>In the same way</b>, wind power offers an eco-friendly alternative. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                </ol>
+                <details class="answer-key">
+                    <summary onclick="showAnswers(event)">Show Suggested Answers</summary>
+                    <div class="answer-key-content">
+                        <p><strong>Note:</strong> These are sophisticated alternatives. Other correct answers may exist.</p>
+                        <p>1. Nevertheless / Nonetheless / However</p>
+                        <p>2. Additionally / Furthermore / Moreover</p>
+                        <p>3. Therefore / Consequently / For this reason</p>
+                        <p>4. On the contrary / In contrast</p>
+                        <p>5. Specifically / To be specific / Namely</p>
+                        <p>6. To begin with / In the first instance</p>
+                        <p>7. Subsequently / Consequently</p>
+                        <p>8. Nevertheless / Nonetheless / Despite this</p>
+                        <p>9. In conclusion / To summarise / To sum up</p>
+                        <p>10. such as / for instance / including</p>
+                        <p>11. With this in mind / In light of the new evidence</p>
+                        <p>12. Obviously / It is a well-known fact that</p>
+                        <p>13. Hence / Therefore / As such</p>
+                        <p>14. This essay discusses / The central theme is</p>
+                        <p>15. Likewise / In a similar vein / Similarly</p>
+                    </div>
+                </details>
+            </div>
+            <div id="adv-ex2" class="exercise">
+                <p class="exercise-title">Exercise 2: Rephrase Sentences with Advanced Starters</p>
+                <ol>
+                    <li>The outcome was unexpected. <b>But</b>, it opened new avenues for research. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>The problem is complex. <b>And</b>, it requires a multifaceted solution. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>He made a significant contribution. <b>So</b>, he was recognized with an award. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>Her initial hypothesis was incorrect. <b>The opposite of that</b>, her revised theory proved accurate. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>The report focuses on sustainability. <b>I mean</b>, it emphasizes renewable energy sources. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li><b>To start</b>, the historical context is crucial for understanding the conflict. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>The policy was implemented. <b>And then</b>, its effects became apparent. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>The task was daunting. <b>But still</b>, they completed it ahead of schedule. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li><b>In the end</b>, the data unequivocally supports the conclusion. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>The artist used vibrant colors, <b>like</b> reds, blues, and yellows. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li><b>Considering</b> the current economic climate, the decision seems prudent. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li><b>It's clear</b> that effective communication is vital for teamwork. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>The evidence is compelling. <b>So</b>, it should not be dismissed. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li><b>My paper will discuss</b> the implications of artificial intelligence on employment. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                    <li>Digital literacy is essential. <b>In the same way</b>, critical thinking skills are crucial. <br> Better starter: <input type="text" size="25" placeholder="Type your answer here..."></li>
+                </ol>
+                <details class="answer-key">
+                    <summary onclick="showAnswers(event)">Show Suggested Answers</summary>
+                    <div class="answer-key-content">
+                        <p><strong>Note:</strong> These are sophisticated alternatives. Other correct answers may exist.</p>
+                        <p>1. Nevertheless / Nonetheless / However</p>
+                        <p>2. Furthermore / Moreover / Additionally</p>
+                        <p>3. Hence / Therefore / Consequently</p>
+                        <p>4. In contrast / Conversely / On the contrary</p>
+                        <p>5. Specifically / Namely / In particular</p>
+                        <p>6. To begin with / Initially / First and foremost</p>
+                        <p>7. Subsequently / Thereafter / Following this</p>
+                        <p>8. Nevertheless / Nonetheless / Despite this</p>
+                        <p>9. In conclusion / To summarise / Ultimately</p>
+                        <p>10. such as / including / for instance</p>
+                        <p>11. In light of / Given / Considering</p>
+                        <p>12. It is evident that / Undoubtedly / Manifestly</p>
+                        <p>13. As such / Therefore / Consequently</p>
+                        <p>14. This paper examines / The focus of this paper is</p>
+                        <p>15. Likewise / Similarly / In a similar vein</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <footer>
+            <p>✨✍️ Devised by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨</p>
+        </footer>
+    </div>
+
+    <script>
+        function showLevel(levelId) {
+            document.querySelectorAll('.level-content').forEach(level => level.classList.remove('active'));
+            document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(levelId).classList.add('active');
+            document.querySelector(`.level-btn[onclick="showLevel('${levelId}')"]`).classList.add('active');
+        }
+
+        function checkMultipleChoice(exerciseId) {
+            const exercise = document.getElementById(exerciseId);
+            const questions = exercise.querySelectorAll('select');
+            let score = 0;
+            
+            questions.forEach(select => {
+                const feedbackSpan = select.nextElementSibling;
+                const selectedOption = select.options[select.selectedIndex];
+                
+                if (selectedOption.value === 'correct') {
+                    feedbackSpan.textContent = '✅';
+                    feedbackSpan.className = 'feedback correct';
+                    score++;
+                } else {
+                    feedbackSpan.textContent = '❌';
+                    feedbackSpan.className = 'feedback incorrect';
+                }
+            });
+
+            const feedbackDiv = exercise.querySelector('.exercise-feedback');
+            feedbackDiv.textContent = `You got ${score} out of ${questions.length} correct!`;
+            if (score === questions.length) {
+                feedbackDiv.className = 'exercise-feedback feedback-correct-summary';
+            } else {
+                feedbackDiv.className = 'exercise-feedback feedback-incorrect-summary';
+            }
+        }
+
+        function showAnswers(event) {
+            // Prevents the <details> tag from opening automatically
+            event.preventDefault();
+            
+            const detailsElement = event.target.closest('.answer-key');
+            
+            // If the answers are already shown, do nothing.
+            if (detailsElement.hasAttribute('open')) {
+                return;
+            }
+
+            const password = prompt("Please enter the password to see the answers:");
+
+            if (password && password.trim().toLowerCase() === "teacher") {
+                detailsElement.open = true;
+            } else if (password !== null) { // Only show alert if user entered something wrong (not if they hit cancel)
+                alert("Incorrect password!");
+            }
+        }
+    </script>
+</body>
+</html>
